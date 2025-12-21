@@ -6,18 +6,20 @@ import SetupView from './components/SetupView';
 import GameView from './components/GameView';
 import CompleteView from './components/CompleteView';
 
+// High-quality cozy holiday interior background matching the user's uploaded scene
+const DEFAULT_BG = "https://images.unsplash.com/photo-1544273677-c433136021d4?q=80&w=2070";
+
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>('setup');
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
-  const [bgImage, setBgImage] = useState<string | null>(null);
+  const [bgImage, setBgImage] = useState<string | null>(DEFAULT_BG);
 
   const startParty = (names: string[]) => {
     const shuffled = [...names]
       .sort(() => Math.random() - 0.5)
       .map((name, index) => {
         const normalizedName = name.trim();
-        // Case-insensitive lookup for special avatars
         const avatarKey = Object.keys(SPECIAL_AVATARS).find(
           k => k.toLowerCase() === normalizedName.toLowerCase()
         );
@@ -40,7 +42,6 @@ const App: React.FC = () => {
   };
 
   const handleNextTurn = (action: 'unwrap' | 'steal') => {
-    // Record action for the current player
     const updatedPlayers = [...players];
     updatedPlayers[currentPlayerIndex].action = action;
     setPlayers(updatedPlayers);
@@ -70,24 +71,29 @@ const App: React.FC = () => {
   };
 
   return (
-    <div 
-      className={`min-h-screen relative overflow-hidden transition-all duration-700 ${!bgImage ? 'bg-[#0a2e1a]' : ''}`}
-      style={bgImage ? { 
-        backgroundImage: `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.9)), url(${bgImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center'
-      } : {
-        background: 'radial-gradient(circle at center, #1a472a 0%, #0d2b1a 100%)'
-      }}
-    >
-      {/* Festive Overlay */}
-      <div className="absolute inset-0 pointer-events-none snow-bg opacity-[0.05]"></div>
-      
-      {/* Decorative Elements */}
-      <div className="absolute top-[-5%] left-[-5%] w-[40vw] h-[40vw] bg-yellow-500/10 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
-      <div className="absolute bottom-[-5%] right-[-5%] w-[40vw] h-[40vw] bg-red-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+    <div className="min-h-screen relative overflow-hidden transition-all duration-700 flex flex-col bg-[#051a0e]">
+      {/* 40% Transparent Background Layer (60% Opacity) */}
+      <div 
+        className="absolute inset-0 z-0 transition-all duration-1000"
+        style={bgImage ? { 
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${bgImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: 0.8
+        } : {
+          background: 'radial-gradient(circle at center, #2d5a3f 0%, #0a2e1a 100%)',
+          opacity: 1
+        }}
+      />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-6 py-8 md:py-16 flex flex-col items-center justify-center min-h-screen">
+      {/* Overlays and Snow */}
+      <div className="absolute inset-0 pointer-events-none z-10 snow-bg opacity-[0.15]"></div>
+      
+      {/* Dynamic Festive Glows */}
+      <div className="absolute top-[-5%] left-[-5%] w-[60vw] h-[60vw] bg-yellow-400/10 rounded-full blur-[150px] pointer-events-none animate-pulse z-10"></div>
+      <div className="absolute bottom-[-5%] right-[-5%] w-[60vw] h-[60vw] bg-red-600/10 rounded-full blur-[180px] pointer-events-none z-10"></div>
+
+      <main className="relative z-20 w-full max-w-[1700px] mx-auto px-4 py-4 md:px-8 flex flex-col items-center justify-center flex-1">
         {gameState === 'setup' && (
           <SetupView 
             onStart={startParty} 
@@ -112,8 +118,8 @@ const App: React.FC = () => {
         )}
       </main>
 
-      <footer className="absolute bottom-6 left-0 right-0 text-center opacity-30 text-[10px] tracking-[0.4em] uppercase font-black text-white pointer-events-none">
-        SidzRavioli • The Holiday Spirits Game • {new Date().getFullYear()}
+      <footer className="relative z-20 py-2 text-center opacity-40 text-[9px] tracking-[0.4em] uppercase font-black text-white pointer-events-none">
+        SidzRavioli • White Elephant Party • {new Date().getFullYear()}
       </footer>
     </div>
   );
